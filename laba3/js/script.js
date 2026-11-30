@@ -175,6 +175,7 @@ function handleMove(direction) {
 
   if (!canMove()) endGame();
   updateUndoButton();
+  saveGame();
 }
 
 
@@ -209,8 +210,8 @@ function startGame() {
   updateScore();
   renderTiles();
   updateUndoButton();
+  saveGame();
 }
-
 
 restartBtn.addEventListener('click', startGame);
 gameOverRestartBtn.addEventListener('click', startGame);
@@ -229,18 +230,73 @@ function undo() {
 
   grid = cloneGrid(previousState.grid);
   score = previousState.score;
-  previousState = null; 
+  previousState = null;
 
   updateScore();
   renderTiles();
   updateUndoButton();
+  saveGame();
 }
 
 undoBtn.addEventListener('click', undo);
 
+
+const STORAGE_KEY = 'game2048-state';
+
+function saveGame() {
+  const state = { grid, score, isGameOver, previousState };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.warn('Не удалось сохранить игру', error);
+  }
+}
+
+function isValidGrid(value) {
+  return (
+    Array.isArray(value) &&
+    value.length === SIZE &&
+    value.every(
+      (row) =>
+        Array.isArray(row) &&
+        row.length === SIZE &&
+        row.every((cell) => Number.isInteger(cell) && cell >= 0)
+    )
+  );
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+
+    const state = JSON.parse(raw);
+    if (!isValidGrid(state.grid)) return false;
+
+    grid = state.grid;
+    score = Number.isInteger(state.score) ? state.score : 0;
+    previousState = isValidGrid(state.previousState && state.previousState.grid)
+      ? state.previousState
+      : null;
+
+    updateScore();
+    renderTiles();
+
+    if (state.isGameOver) {
+      endGame();
+    } else {
+      isGameOver = false;
+      gameOverEl.classList.add('hidden');
+      controlsEl.classList.remove('hidden');
+    }
+    updateUndoButton();
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
 /* Запуск*/
 
 createBoardCells();
-startGame(
-    isGameOver = false
-);
+if (!loadGame()) startGame();

@@ -1,5 +1,5 @@
 
-const WEATHER_API = "https://api.open-meteo.com/v1/forecast";
+const GEOCODING_API = "https://geocoding-api.open-meteo.com/v1/search";
 
 
 
@@ -185,13 +185,138 @@ let mainLocation = null;
 let isMainLocationSelection = false;
 
 
-const availableCities = [
-    { name: "Москва", latitude: 55.7558, longitude: 37.6176 },
-    { name: "Санкт-Петербург", latitude: 59.9343, longitude: 30.3351 },
-    { name: "Казань", latitude: 55.7961, longitude: 49.1064 },
-    { name: "Сочи", latitude: 43.5855, longitude: 39.7231 },
-    { name: "Екатеринбург", latitude: 56.8389, longitude: 60.6057 }
-];
+let selectedCity = null;
+
+let searchTimeout = null;
+
+let searchRequestId = 0;
+
+
+
+// Получение списка городов через API
+async function searchCities(query) {
+    const params = new URLSearchParams({
+        name: query,
+        count: "10",
+        language: "ru",
+        format: "json"
+    });
+
+    const response = await fetch(`${GEOCODING_API}?${params}`);
+
+    if (!response.ok) {
+        throw new Error(`Ошибка HTTP: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return (data.results || []).filter(
+        city => city.feature_code?.startsWith("PPL")
+    );
+}
+
+// Сброс результатов поиска
+function resetCitySearch() {
+    clearTimeout(searchTimeout);
+    searchRequestId++;
+    selectedCity = null;
+
+    citySuggestions.innerHTML = "";
+    citySuggestions.hidden = true;
+    inputError.textContent = "";
+    inputError.hidden = true;
+}
+
+// Отображение выпадающего списка
+function renderCitySuggestions(cities) {
+    citySuggestions.innerHTML = "";
+
+    if (cities.length === 0) {
+        citySuggestions.hidden = true;
+        showInputError("Город не найден. Проверьте название.");
+        return;
+    }
+
+    cities.forEach(city => {
+        const item = document.createElement("li");
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.classList.add("city-option");
+
+        const name = document.createElement("strong");
+        name.textContent = city.name;
+
+        const details = document.createElement("span");
+        details.classList.add("city-option-details");
+
+        details.textContent = [city.admin1, city.country]
+            .filter(Boolean)
+            .join(", ");
+
+        button.appendChild(name);
+        button.appendChild(details);
+
+        // Выбор города из списка
+        button.addEventListener("click", () => {
+            selectedCity = {
+                id: city.id,
+                name: city.name,
+                latitude: city.latitude,
+                longitude: city.longitude,
+                country: city.country || "",
+                region: city.admin1 || ""
+            };
+
+            cityInput.value = city.name;
+            citySuggestions.hidden = true;
+            inputError.hidden = true;
+        });
+
+        item.appendChild(button);
+        citySuggestions.appendChild(item);
+    });
+
+    citySuggestions.hidden = false;
+}
+
+function handleCityInput() {
+    resetCitySearch();
+
+    const query = cityInput.value.trim();
+
+    if (query.length < 2) {
+        return;
+    }
+
+    const requestId = searchRequestId;
+
+    searchTimeout = setTimeout(async () => {
+        try {
+            const cities = await searchCities(query);
+
+            if (requestId !== searchRequestId || !cityModal.open) {
+                return;
+            }
+
+            renderCitySuggestions(cities);
+
+        } catch (error) {
+            if (requestId !== searchRequestId || !cityModal.open) {
+                return;
+            }
+
+            citySuggestions.hidden = true;
+
+            showInputError(
+                "Не удалось выполнить поиск. Попробуйте ещё раз."
+            );
+
+            console.error("Ошибка поиска города:", error);
+        }
+    }, 350);
+}
+
 
 function openCityModal(isMain = false) {
     isMainLocationSelection = isMain;
@@ -201,10 +326,7 @@ function openCityModal(isMain = false) {
         : "Добавить город";
 
     cityInput.value = "";
-    inputError.textContent = "";
-    inputError.hidden = true;
-    citySuggestions.innerHTML = "";
-    citySuggestions.hidden = true;
+    resetCitySearch();
 
     closeModalButton.hidden = isMain;
 
@@ -227,14 +349,11 @@ function showInputError(message) {
 function handleCitySubmit(event) {
     event.preventDefault();
 
-    const cityName = cityInput.value.trim().toLowerCase();
-
-    const selectedCity = availableCities.find(
-        city => city.name.toLowerCase() === cityName
-    );
-
-    if (!selectedCity) {
-        showInputError("Город не найден. Проверьте название.");
+    if (
+        !selectedCity ||
+        cityInput.value.trim() !== selectedCity.name
+    ) {
+        showInputError("Выберите существующий город из списка.");
         return;
     }
 
@@ -298,11 +417,10 @@ function setupEventListeners() {
 
     cityForm.addEventListener("submit", handleCitySubmit);
 
-    cityInput.addEventListener("input", () => {
-        inputError.hidden = true;
-    });
+    cityInput.addEventListener("input", handleCityInput);
 
-   
+    cityModal.addEventListener("close", resetCitySearch);
+
     cityModal.addEventListener("cancel", (event) => {
         if (isMainLocationSelection) {
             event.preventDefault();

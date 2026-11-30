@@ -646,3 +646,40 @@ h2 {
         animation: none;
     }
 }
+
+/* Оформление результатов поиска городов */
+.city-suggestions li {
+    padding: 0;
+}
+
+.city-option {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 12px 14px;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text-color);
+    overflow-wrap: anywhere;
+}
+
+.city-option strong {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.city-option-details {
+    font-size: 12px;
+    color: var(--secondary-text);
+}
+
+.city-option:hover,
+.city-option:focus-visible {
+    background: rgba(144, 202, 249, 0.12);
+}
+
+.city-option:focus-visible {
+    outline-offset: -2px;
+}

@@ -12,10 +12,16 @@ const leaderboardBtn = document.getElementById('leaderboard-btn');
 const leaderboardModal = document.getElementById('leaderboard-modal');
 const closeLeaderboardBtn = document.getElementById('close-leaderboard-btn');
 const leaderboardBody = document.getElementById('leaderboard-body');
+const saveFormEl = document.getElementById('save-form');
+const playerNameInput = document.getElementById('player-name');
+const saveBtn = document.getElementById('save-btn');
+
+
 
 let grid = createEmptyGrid();
 let score = 0;
 let isGameOver = false;
+let isRecordSaved = false;
 let isLeaderboardOpen = false;
 let previousState = null;
 
@@ -150,9 +156,17 @@ function canMove() {
 
 function endGame() {
   isGameOver = true;
-  gameOverMessageEl.textContent = `Игра окончена! Ваш счёт: ${score}`;
   gameOverEl.classList.remove('hidden');
-  controlsEl.classList.add('hidden'); 
+  controlsEl.classList.add('hidden'); // на время сабмита рекорда кнопки скрыты
+
+  if (isRecordSaved) {
+    saveFormEl.classList.add('hidden');
+    gameOverMessageEl.textContent = 'Ваш рекорд сохранён';
+  } else {
+    saveFormEl.classList.remove('hidden');
+    playerNameInput.value = '';
+    gameOverMessageEl.textContent = `Игра окончена! Ваш счёт: ${score}`;
+  }
 }
 
 
@@ -162,7 +176,7 @@ function updateScore() {
 
 function handleMove(direction) {
   if (isGameOver || isLeaderboardOpen) return;
-  
+
   const snapshot = { grid: cloneGrid(grid), score };
 
   const { moved, gained } = move(direction);
@@ -200,6 +214,7 @@ document.addEventListener('keydown', (event) => {
 
 
 function startGame() {
+  isRecordSaved = false;
   isGameOver = false;
   previousState = null;
   gameOverEl.classList.add('hidden');
@@ -248,7 +263,7 @@ undoBtn.addEventListener('click', undo);
 const STORAGE_KEY = 'game2048-state';
 
 function saveGame() {
-  const state = { grid, score, isGameOver, previousState };
+  const state = { grid, score, isGameOver, isRecordSaved, previousState };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (error) {
@@ -285,6 +300,8 @@ function loadGame() {
 
     updateScore();
     renderTiles();
+
+    isRecordSaved = Boolean(state.isRecordSaved);
 
     if (state.isGameOver) {
       endGame();
@@ -372,6 +389,28 @@ function closeLeaderboard() {
 
 leaderboardBtn.addEventListener('click', openLeaderboard);
 closeLeaderboardBtn.addEventListener('click', closeLeaderboard);
+
+
+function saveRecord() {
+  const name = playerNameInput.value.trim();
+  if (!name) {
+    playerNameInput.focus();
+    return;
+  }
+
+  addRecord(name, score);
+  isRecordSaved = true;
+
+  saveFormEl.classList.add('hidden'); 
+  gameOverMessageEl.textContent = 'Ваш рекорд сохранён';
+  saveGame();
+}
+
+saveBtn.addEventListener('click', saveRecord);
+playerNameInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') saveRecord();
+});
+
 
 /* Запуск*/
 

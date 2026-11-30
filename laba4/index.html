@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Метео — прогноз погоды</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-content">
+            <h1 class="logo">🌤 Метео</h1>
+            <button type="button" class="refresh-button" id="refresh-button">
+                ↻ Обновить
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Состояние загрузки -->
+        <div class="loading" id="loading" role="status" hidden>
+            <div class="spinner"></div>
+            <p>Загружаем прогноз погоды...</p>
+        </div>
+
+        <!-- Сообщение об ошибке -->
+        <div class="error-message" id="error-message" role="alert" hidden>
+            <p id="error-text"></p>
+        </div>
+
+        <!-- Текущая погода -->
+        <section class="current-weather" id="current-weather">
+            <h2 id="location-name">Текущее местоположение</h2>
+
+            <div class="weather-main">
+                <div class="weather-info">
+                    <p class="temperature" id="temperature">— °C</p>
+                    <p class="weather-description" id="weather-description">
+                        Нет данных
+                    </p>
+                </div>
+
+                <div class="weather-icon" id="weather-icon" aria-hidden="true">
+                    🌤
+                </div>
+            </div>
+
+            <div class="weather-details">
+                <div class="detail">
+                    <span>Ощущается как</span>
+                    <strong id="feels-like">— °C</strong>
+                </div>
+
+                <div class="detail">
+                    <span>Ветер</span>
+                    <strong id="wind-speed">— м/с</strong>
+                </div>
+
+                <div class="detail">
+                    <span>Влажность</span>
+                    <strong id="humidity">— %</strong>
+                </div>
+
+                <div class="detail">
+                    <span>Давление</span>
+                    <strong id="pressure">— гПа</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Прогноз на три дня -->
+        <section class="forecast">
+            <h2>Прогноз на 3 дня</h2>
+
+            <div class="forecast-list" id="forecast-list">
+
+                <article class="forecast-card">
+                    <h3>Сегодня</h3>
+                    <div class="forecast-icon">🌤</div>
+                    <p class="forecast-temperature">— °C</p>
+                    <p class="forecast-description">Нет данных</p>
+                </article>
+
+                <article class="forecast-card">
+                    <h3>Завтра</h3>
+                    <div class="forecast-icon">🌤</div>
+                    <p class="forecast-temperature">— °C</p>
+                    <p class="forecast-description">Нет данных</p>
+                </article>
+
+                <article class="forecast-card">
+                    <h3>Послезавтра</h3>
+                    <div class="forecast-icon">🌤</div>
+                    <p class="forecast-temperature">— °C</p>
+                    <p class="forecast-description">Нет данных</p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Дополнительные города -->
+        <section class="cities">
+            <div class="section-header">
+                <h2>Мои города</h2>
+
+                <button type="button" class="add-city-button" id="add-city-button">
+                    + Добавить город
+                </button>
+            </div>
+
+            <div class="cities-list" id="cities-list"></div>
+
+            <p class="empty-message" id="empty-message">
+                Пока нет добавленных городов
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Модальное окно добавления города -->
+    <dialog class="city-modal" id="city-modal">
+        <div class="modal-header">
+            <h2 id="modal-title">Добавить город</h2>
+
+            <button type="button" class="close-button" id="close-modal"
+                    aria-label="Закрыть окно">
+                ×
+            </button>
+        </div>
+
+        <form id="city-form">
+            <label for="city-input">Название города</label>
+
+            <div class="search-container">
+                <input
+                    type="text"
+                    id="city-input"
+                    placeholder="Например, Москва"
+                    autocomplete="off"
+                    required
+                >
+
+                <ul class="city-suggestions" id="city-suggestions" hidden>
+                </ul>
+            </div>
+
+            <p class="input-error" id="input-error" role="alert" hidden></p>
+
+            <button type="submit" class="submit-button">
+                Выбрать город
+            </button>
+        </form>
+    </dialog>
+
+    <footer class="footer">
+        <p>
+            Метео © 2026 |
+            Данные предоставлены
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
+                Open-Meteo
+            </a>
+        </p>
+    </footer>
+
+</body>
+</html>

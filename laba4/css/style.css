@@ -683,3 +683,53 @@ h2 {
 .city-option:focus-visible {
     outline-offset: -2px;
 }
+
+
+/* Информация о дополнительном городе */
+.city-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.city-country {
+    font-size: 13px;
+    color: var(--secondary-text);
+    margin-top: 4px;
+}
+
+.city-weather {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.city-weather-icon {
+    font-size: 30px;
+}
+
+.city-temperature {
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .city-country {
+        font-size: 11px;
+    }
+
+    .city-weather {
+        gap: 8px;
+    }
+
+    .city-weather-icon {
+        font-size: 24px;
+    }
+
+    .city-temperature {
+        font-size: 16px;
+    }
+
+    .remove-city-button {
+        padding: 2px 6px;
+    }
+}

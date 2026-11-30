@@ -23,6 +23,8 @@ const cityForm = document.getElementById("city-form");
 const cityInput = document.getElementById("city-input");
 const citySuggestions = document.getElementById("city-suggestions");
 const inputError = document.getElementById("input-error");
+const citiesList = document.getElementById("cities-list");
+const emptyMessage = document.getElementById("empty-message");
 
 
 function getWeatherInfo(code) {
@@ -180,6 +182,7 @@ async function loadWeather(location) {
 
 
 let mainLocation = null;
+let additionalCities = [];
 
 
 let isMainLocationSelection = false;
@@ -361,11 +364,25 @@ function handleCitySubmit(event) {
         mainLocation = selectedCity;
         closeCityModal();
         loadWeather(mainLocation);
-    } else {
-        showInputError(
-            "Добавление дополнительных городов пока недоступно."
-        );
+        return;
     }
+
+    if (mainLocation && mainLocation.id === selectedCity.id) {
+        showInputError("Этот город уже выбран как основной.");
+        return;
+    }
+
+    const cityExists = additionalCities.some(
+        city => city.id === selectedCity.id
+    );
+
+    if (cityExists) {
+        showInputError("Этот город уже добавлен.");
+        return;
+    }
+
+    addCity(selectedCity);
+    closeCityModal();
 }
 
 

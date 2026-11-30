@@ -8,11 +8,15 @@ const controlsEl = document.getElementById('controls');
 const restartBtn = document.getElementById('restart-btn');
 const gameOverRestartBtn = document.getElementById('game-over-restart-btn');
 const undoBtn = document.getElementById('undo-btn');
-
+const leaderboardBtn = document.getElementById('leaderboard-btn');
+const leaderboardModal = document.getElementById('leaderboard-modal');
+const closeLeaderboardBtn = document.getElementById('close-leaderboard-btn');
+const leaderboardBody = document.getElementById('leaderboard-body');
 
 let grid = createEmptyGrid();
 let score = 0;
 let isGameOver = false;
+let isLeaderboardOpen = false;
 let previousState = null;
 
 
@@ -157,8 +161,8 @@ function updateScore() {
 }
 
 function handleMove(direction) {
-  if (isGameOver) return;
-
+  if (isGameOver || isLeaderboardOpen) return;
+  
   const snapshot = { grid: cloneGrid(grid), score };
 
   const { moved, gained } = move(direction);
@@ -295,6 +299,79 @@ function loadGame() {
     return false;
   }
 }
+
+
+
+const LEADERBOARD_KEY = 'game2048-leaderboard';
+const LEADERBOARD_LIMIT = 10;
+
+function getLeaderboard() {
+  try {
+    const data = JSON.parse(localStorage.getItem(LEADERBOARD_KEY));
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function addRecord(name, recordScore) {
+  const records = getLeaderboard();
+  records.push({ name, score: recordScore, date: Date.now() });
+
+  records.sort((a, b) => b.score - a.score);
+  const top = records.slice(0, LEADERBOARD_LIMIT);
+
+  try {
+    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(top));
+  } catch (error) {
+    console.warn('Не удалось сохранить рекорд', error);
+  }
+}
+
+function renderLeaderboard() {
+  leaderboardBody.innerHTML = '';
+  const records = getLeaderboard();
+
+  if (records.length === 0) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 3;
+    cell.textContent = 'Пока нет рекордов';
+    row.appendChild(cell);
+    leaderboardBody.appendChild(row);
+    return;
+  }
+
+  records.forEach((record) => {
+    const row = document.createElement('tr');
+    [
+      record.name,
+      record.score,
+      new Date(record.date).toLocaleString('ru-RU'),
+    ].forEach((text) => {
+      const cell = document.createElement('td');
+      cell.textContent = text; 
+      row.appendChild(cell);
+    });
+    leaderboardBody.appendChild(row);
+  });
+}
+
+function openLeaderboard() {
+  renderLeaderboard();
+  isLeaderboardOpen = true;
+  leaderboardModal.classList.remove('hidden');
+  controlsEl.classList.add('hidden'); 
+}
+
+function closeLeaderboard() {
+  isLeaderboardOpen = false;
+  leaderboardModal.classList.add('hidden');
+  if (!isGameOver) controlsEl.classList.remove('hidden');
+}
+
+leaderboardBtn.addEventListener('click', openLeaderboard);
+closeLeaderboardBtn.addEventListener('click', closeLeaderboard);
 
 /* Запуск*/
 

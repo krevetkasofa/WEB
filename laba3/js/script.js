@@ -1,4 +1,5 @@
 const SIZE = 4;
+const MOVE_TIME = 120;
 
 const boardEl = document.getElementById('board');
 const scoreEl = document.getElementById('score');
@@ -16,96 +17,120 @@ const saveFormEl = document.getElementById('save-form');
 const playerNameInput = document.getElementById('player-name');
 const saveBtn = document.getElementById('save-btn');
 
-
-
 let grid = createEmptyGrid();
+let tileEls = createTileMatrix();
 let score = 0;
 let isGameOver = false;
 let isRecordSaved = false;
 let isLeaderboardOpen = false;
 let previousState = null;
-
-
+let animTimer = null;
+let gameOverTimer = null;
 
 function createEmptyGrid() {
-    return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+  return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+}
+
+function createTileMatrix() {
+  return Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
 }
 
 function createBoardCells() {
-    for (let i = 0; i < SIZE * SIZE; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'cell';
-        boardEl.appendChild(cell);
-    }
+  for (let i = 0; i < SIZE * SIZE; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    boardEl.appendChild(cell);
+  }
 }
 
-
-
 function getEmptyCells() {
-    const cells = [];
-    for (let row = 0; row < SIZE; row++) {
-        for (let col = 0; col < SIZE; col++) {
-            if (grid[row][col] === 0) cells.push({ row, col });
-        }
+  const cells = [];
+  for (let row = 0; row < SIZE; row++) {
+    for (let col = 0; col < SIZE; col++) {
+      if (grid[row][col] === 0) cells.push({ row, col });
     }
-    return cells;
+  }
+  return cells;
 }
 
 function randomTileValue() {
-    return Math.random() < 0.9 ? 2 : 4;
+  return Math.random() < 0.9 ? 2 : 4;
 }
 
 function addRandomTile() {
-    const emptyCells = getEmptyCells();
-    if (emptyCells.length === 0) return false;
-    const { row, col } = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-    grid[row][col] = randomTileValue();
-    return true;
+  const emptyCells = getEmptyCells();
+  if (emptyCells.length === 0) return null;
+  const { row, col } = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+  grid[row][col] = randomTileValue();
+  return { row, col };
 }
 
+function setTilePosition(tile, row, col) {
+  tile.style.setProperty('--x', col);
+  tile.style.setProperty('--y', row);
+}
+
+function setTileValue(tile, value) {
+  const inner = tile.firstElementChild;
+  inner.dataset.value = value;
+  inner.textContent = value;
+}
+
+function createTileEl(value, row, col, extraClass) {
+  const tile = document.createElement('div');
+  tile.className = extraClass ? `tile ${extraClass}` : 'tile';
+  setTilePosition(tile, row, col);
+
+  const inner = document.createElement('div');
+  inner.className = 'tile-inner';
+  tile.appendChild(inner);
+  setTileValue(tile, value);
+
+  boardEl.appendChild(tile);
+  return tile;
+}
 
 function renderTiles() {
-    boardEl.querySelectorAll('.tile').forEach((tile) => tile.remove());
+  clearTimeout(animTimer);
+  animTimer = null;
 
-    for (let row = 0; row < SIZE; row++) {
-        for (let col = 0; col < SIZE; col++) {
-            const value = grid[row][col];
-            if (value === 0) continue;
+  boardEl.querySelectorAll('.tile').forEach((tile) => tile.remove());
+  tileEls = createTileMatrix();
 
-            const tile = document.createElement('div');
-            tile.className = 'tile';
-            tile.style.setProperty('--x', col);
-            tile.style.setProperty('--y', row);
-
-            const inner = document.createElement('div');
-            inner.className = 'tile-inner';
-            inner.dataset.value = value;
-            inner.textContent = value;
-
-            tile.appendChild(inner);
-            boardEl.appendChild(tile);
-        }
+  for (let row = 0; row < SIZE; row++) {
+    for (let col = 0; col < SIZE; col++) {
+      const value = grid[row][col];
+      if (value !== 0) tileEls[row][col] = createTileEl(value, row, col);
     }
+  }
 }
 
-
 function slideLine(line) {
-  const tiles = line.filter((value) => value !== 0);
+  const tiles = [];
+  line.forEach((value, index) => {
+    if (value !== 0) tiles.push({ value, sources: [index] });
+  });
+
   let gained = 0;
 
   while (true) {
     const i = tiles.findIndex(
-      (value, index) => index < tiles.length - 1 && value === tiles[index + 1]
+      (tile, index) => index < tiles.length - 1 && tile.value === tiles[index + 1].value
     );
     if (i === -1) break;
 
-    tiles[i] *= 2;
-    gained += tiles[i];
+    tiles[i] = {
+      value: tiles[i].value * 2,
+      sources: [...tiles[i].sources, ...tiles[i + 1].sources],
+    };
+    gained += tiles[i].value;
     tiles.splice(i + 1, 1);
   }
 
-  while (tiles.length < SIZE) tiles.push(0);
-  return { line: tiles, gained };
+  const result = tiles.map((tile) => tile.value);
+  while (result.length < SIZE) result.push(0);
+
+  return { line: result, gained, tiles };
 }
 
 function getLineCoords(index, direction) {
@@ -124,6 +149,7 @@ function getLineCoords(index, direction) {
 function move(direction) {
   let moved = false;
   let gained = 0;
+  const resultTiles = [];
 
   for (let i = 0; i < SIZE; i++) {
     const coords = getLineCoords(i, direction);
@@ -134,11 +160,65 @@ function move(direction) {
       grid[row][col] = result.line[k];
     });
 
+    result.tiles.forEach((tile, k) => {
+      resultTiles.push({
+        to: coords[k],
+        value: tile.value,
+        sources: tile.sources.map((s) => coords[s]),
+      });
+    });
+
     gained += result.gained;
     if (result.line.some((value, k) => value !== oldLine[k])) moved = true;
   }
 
-  return { moved, gained };
+  return { moved, gained, tiles: resultTiles };
+}
+
+function animateMove(resultTiles, newPositions) {
+  const isSynced = resultTiles.every(({ sources }) =>
+    sources.every(([row, col]) => tileEls[row][col])
+  );
+  if (!isSynced) {
+    renderTiles();
+    return;
+  }
+
+  const nextEls = createTileMatrix();
+  const toRemove = [];
+  const toMerge = [];
+
+  resultTiles.forEach(({ to, value, sources }) => {
+    const [toRow, toCol] = to;
+    const els = sources.map(([row, col]) => tileEls[row][col]);
+
+    els.forEach((el) => setTilePosition(el, toRow, toCol));
+    nextEls[toRow][toCol] = els[0];
+
+    if (els.length > 1) {
+      toRemove.push(...els.slice(1));
+      toMerge.push({ el: els[0], value });
+    }
+  });
+
+  tileEls = nextEls;
+
+  animTimer = setTimeout(() => {
+    animTimer = null;
+
+    toRemove.forEach((el) => el.remove());
+
+    toMerge.forEach(({ el, value }) => {
+      setTileValue(el, value);
+      el.classList.remove('tile-merged');
+      void el.offsetWidth;
+      el.classList.add('tile-merged');
+    });
+
+    newPositions.forEach(({ row, col }) => {
+      tileEls[row][col] = createTileEl(grid[row][col], row, col, 'tile-new');
+    });
+  }, MOVE_TIME);
 }
 
 function canMove() {
@@ -157,7 +237,7 @@ function canMove() {
 function endGame() {
   isGameOver = true;
   gameOverEl.classList.remove('hidden');
-  controlsEl.classList.add('hidden'); // на время сабмита рекорда кнопки скрыты
+  controlsEl.classList.add('hidden');
 
   if (isRecordSaved) {
     saveFormEl.classList.add('hidden');
@@ -169,72 +249,9 @@ function endGame() {
   }
 }
 
-
 function updateScore() {
   scoreEl.textContent = score;
 }
-
-function handleMove(direction) {
-  if (isGameOver || isLeaderboardOpen) return;
-
-  const snapshot = { grid: cloneGrid(grid), score };
-
-  const { moved, gained } = move(direction);
-  if (!moved) return;
-
-  previousState = snapshot;
-  score += gained;
-  updateScore();
-
-  const newTilesCount = 1 + Math.floor(Math.random() * 2);
-  for (let i = 0; i < newTilesCount; i++) addRandomTile();
-
-  renderTiles();
-
-  if (!canMove()) endGame();
-  updateUndoButton();
-  saveGame();
-}
-
-
-const KEY_DIRECTIONS = {
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-};
-
-document.addEventListener('keydown', (event) => {
-  const direction = KEY_DIRECTIONS[event.key];
-  if (!direction) return;
-
-  event.preventDefault(); 
-  handleMove(direction);
-});
-
-
-function startGame() {
-  isRecordSaved = false;
-  isGameOver = false;
-  previousState = null;
-  gameOverEl.classList.add('hidden');
-  controlsEl.classList.remove('hidden');
-
-  grid = createEmptyGrid();
-  score = 0;
-
-  const startTiles = 1 + Math.floor(Math.random() * 3);
-  for (let i = 0; i < startTiles; i++) addRandomTile();
-
-  updateScore();
-  renderTiles();
-  updateUndoButton();
-  saveGame();
-}
-
-restartBtn.addEventListener('click', startGame);
-gameOverRestartBtn.addEventListener('click', startGame);
-
 
 function cloneGrid(source) {
   return source.map((row) => [...row]);
@@ -242,6 +259,38 @@ function cloneGrid(source) {
 
 function updateUndoButton() {
   undoBtn.disabled = isGameOver || previousState === null;
+}
+
+function handleMove(direction) {
+  if (isGameOver || isLeaderboardOpen) return;
+
+  if (animTimer) renderTiles();
+
+  const snapshot = { grid: cloneGrid(grid), score };
+
+  const { moved, gained, tiles } = move(direction);
+  if (!moved) return;
+
+  previousState = snapshot;
+  score += gained;
+  updateScore();
+
+  const newPositions = [];
+  const newTilesCount = 1 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < newTilesCount; i++) {
+    const position = addRandomTile();
+    if (position) newPositions.push(position);
+  }
+
+  animateMove(tiles, newPositions);
+
+  if (!canMove()) {
+    isGameOver = true;
+    gameOverTimer = setTimeout(endGame, MOVE_TIME + 250);
+  }
+
+  updateUndoButton();
+  saveGame();
 }
 
 function undo() {
@@ -256,9 +305,6 @@ function undo() {
   updateUndoButton();
   saveGame();
 }
-
-undoBtn.addEventListener('click', undo);
-
 
 const STORAGE_KEY = 'game2048-state';
 
@@ -297,11 +343,10 @@ function loadGame() {
     previousState = isValidGrid(state.previousState && state.previousState.grid)
       ? state.previousState
       : null;
+    isRecordSaved = Boolean(state.isRecordSaved);
 
     updateScore();
     renderTiles();
-
-    isRecordSaved = Boolean(state.isRecordSaved);
 
     if (state.isGameOver) {
       endGame();
@@ -316,8 +361,6 @@ function loadGame() {
     return false;
   }
 }
-
-
 
 const LEADERBOARD_KEY = 'game2048-leaderboard';
 const LEADERBOARD_LIMIT = 10;
@@ -367,7 +410,7 @@ function renderLeaderboard() {
       new Date(record.date).toLocaleString('ru-RU'),
     ].forEach((text) => {
       const cell = document.createElement('td');
-      cell.textContent = text; 
+      cell.textContent = text;
       row.appendChild(cell);
     });
     leaderboardBody.appendChild(row);
@@ -378,7 +421,7 @@ function openLeaderboard() {
   renderLeaderboard();
   isLeaderboardOpen = true;
   leaderboardModal.classList.remove('hidden');
-  controlsEl.classList.add('hidden'); 
+  controlsEl.classList.add('hidden');
 }
 
 function closeLeaderboard() {
@@ -386,10 +429,6 @@ function closeLeaderboard() {
   leaderboardModal.classList.add('hidden');
   if (!isGameOver) controlsEl.classList.remove('hidden');
 }
-
-leaderboardBtn.addEventListener('click', openLeaderboard);
-closeLeaderboardBtn.addEventListener('click', closeLeaderboard);
-
 
 function saveRecord() {
   const name = playerNameInput.value.trim();
@@ -401,25 +440,61 @@ function saveRecord() {
   addRecord(name, score);
   isRecordSaved = true;
 
-  saveFormEl.classList.add('hidden'); 
+  saveFormEl.classList.add('hidden');
   gameOverMessageEl.textContent = 'Ваш рекорд сохранён';
   saveGame();
 }
 
+function startGame() {
+  clearTimeout(gameOverTimer);
+  isGameOver = false;
+  isRecordSaved = false;
+  previousState = null;
+  gameOverEl.classList.add('hidden');
+  controlsEl.classList.remove('hidden');
+
+  grid = createEmptyGrid();
+  score = 0;
+
+  const startTiles = 1 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < startTiles; i++) addRandomTile();
+
+  updateScore();
+  renderTiles();
+  updateUndoButton();
+  saveGame();
+}
+
+const KEY_DIRECTIONS = {
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+};
+
+document.addEventListener('keydown', (event) => {
+  const direction = KEY_DIRECTIONS[event.key];
+  if (!direction) return;
+
+  event.preventDefault();
+  handleMove(direction);
+});
+
+restartBtn.addEventListener('click', startGame);
+gameOverRestartBtn.addEventListener('click', startGame);
+undoBtn.addEventListener('click', undo);
+leaderboardBtn.addEventListener('click', openLeaderboard);
+closeLeaderboardBtn.addEventListener('click', closeLeaderboard);
 saveBtn.addEventListener('click', saveRecord);
 playerNameInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') saveRecord();
 });
 
-
 document.querySelectorAll('.control-btn').forEach((button) => {
-  button.addEventListener('click', () => {
-    handleMove(button.dataset.direction);
-  });
+  button.addEventListener('click', () => handleMove(button.dataset.direction));
 });
 
-
-const SWIPE_THRESHOLD = 30; 
+const SWIPE_THRESHOLD = 30;
 let touchStartX = 0;
 let touchStartY = 0;
 
@@ -442,8 +517,6 @@ boardEl.addEventListener('touchend', (event) => {
     handleMove(dy > 0 ? 'down' : 'up');
   }
 }, { passive: true });
-
-/* Запуск*/
 
 createBoardCells();
 if (!loadGame()) startGame();

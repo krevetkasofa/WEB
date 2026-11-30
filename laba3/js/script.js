@@ -5,6 +5,7 @@ const scoreEl = document.getElementById('score');
 
 let grid = createEmptyGrid();
 let score = 0;
+let isGameOver = false;
 
 
 
@@ -143,8 +144,10 @@ function updateScore() {
 }
 
 function handleMove(direction) {
+  if (isGameOver) return;
+
   const { moved, gained } = move(direction);
-  if (!moved) return; 
+  if (!moved) return;
 
   score += gained;
   updateScore();
@@ -153,8 +156,9 @@ function handleMove(direction) {
   for (let i = 0; i < newTilesCount; i++) addRandomTile();
 
   renderTiles();
-}
 
+  if (!canMove()) endGame();
+}
 
 const KEY_DIRECTIONS = {
   ArrowLeft: 'left',
@@ -172,7 +176,27 @@ document.addEventListener('keydown', (event) => {
 });
 
 
+
+function canMove() {
+  if (getEmptyCells().length > 0) return true;
+
+  for (let row = 0; row < SIZE; row++) {
+    for (let col = 0; col < SIZE; col++) {
+      const value = grid[row][col];
+      if (col < SIZE - 1 && value === grid[row][col + 1]) return true;
+      if (row < SIZE - 1 && value === grid[row + 1][col]) return true;
+    }
+  }
+  return false;
+}
+
+function endGame() {
+  isGameOver = true;
+}
+
 /* Запуск*/
 
 createBoardCells();
-startGame();
+startGame(
+    isGameOver = false
+);

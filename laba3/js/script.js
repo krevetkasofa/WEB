@@ -5,6 +5,9 @@ const scoreEl = document.getElementById('score');
 const gameOverEl = document.getElementById('game-over');
 const gameOverMessageEl = document.getElementById('game-over-message');
 const controlsEl = document.getElementById('controls');
+const restartBtn = document.getElementById('restart-btn');
+const gameOverRestartBtn = document.getElementById('game-over-restart-btn');
+
 
 let grid = createEmptyGrid();
 let score = 0;
@@ -199,6 +202,10 @@ function startGame() {
   updateScore();
   renderTiles();
 }
+
+
+restartBtn.addEventListener('click', startGame);
+gameOverRestartBtn.addEventListener('click', startGame);
 
 /* Запуск*/
 

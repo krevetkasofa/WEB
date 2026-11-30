@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2048</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <main class="app">
+
+        <header class="header">
+            <h1 class="title">2048</h1>
+            <div class="score-box">
+                <span class="score-label">Очки</span>
+                <span class="score-value" id="score">0</span>
+            </div>
+        </header>
+
+        <div class="toolbar" id="toolbar">
+            <button class="btn" id="undo-btn" type="button">Отмена хода</button>
+            <button class="btn" id="restart-btn" type="button">Начать заново</button>
+            <button class="btn" id="leaderboard-btn" type="button">Рекорды</button>
+        </div>
+
+        <section class="board-wrapper">
+            <div class="board" id="board"></div>
+
+            <!-- Окно окончания игры -->
+            <div class="game-over hidden" id="game-over">
+                <p class="game-over__message" id="game-over-message">Игра окончена! Ваш счёт: 0</p>
+                <div class="game-over__form" id="save-form">
+                    <input class="input" id="player-name" type="text" maxlength="20" placeholder="Ваше имя">
+                    <button class="btn" id="save-btn" type="button">Сохранить результат</button>
+                </div>
+                <button class="btn btn--icon" id="game-over-restart-btn" type="button"
+                    aria-label="Начать заново">&#8635;</button>
+            </div>
+        </section>
+
+        <!-- Кнопки управления для мобильных -->
+        <div class="controls" id="controls">
+            <button class="control-btn control-btn--up" data-direction="up" type="button"
+                aria-label="Вверх">&#8593;</button>
+            <button class="control-btn control-btn--left" data-direction="left" type="button"
+                aria-label="Влево">&#8592;</button>
+            <button class="control-btn control-btn--down" data-direction="down" type="button"
+                aria-label="Вниз">&#8595;</button>
+            <button class="control-btn control-btn--right" data-direction="right" type="button"
+                aria-label="Вправо">&#8594;</button>
+        </div>
+
+    </main>
+
+    <!-- Модальное окно с таблицей рекордов -->
+    <div class="modal hidden" id="leaderboard-modal">
+        <div class="modal__content">
+            <h2 class="modal__title">Таблица рекордов</h2>
+            <table class="leaderboard">
+                <thead>
+                    <tr>
+                        <th>Имя</th>
+                        <th>Очки</th>
+                        <th>Дата</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body"></tbody>
+            </table>
+            <button class="btn" id="close-leaderboard-btn" type="button">Закрыть</button>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+
+</html>

@@ -83,6 +83,60 @@ function startGame() {
 }
 
 
+function slideLine(line) {
+  const tiles = line.filter((value) => value !== 0);
+  let gained = 0;
+
+  while (true) {
+    const i = tiles.findIndex(
+      (value, index) => index < tiles.length - 1 && value === tiles[index + 1]
+    );
+    if (i === -1) break;
+
+    tiles[i] *= 2;
+    gained += tiles[i];
+    tiles.splice(i + 1, 1);
+  }
+
+  while (tiles.length < SIZE) tiles.push(0);
+  return { line: tiles, gained };
+}
+
+
+function getLineCoords(index, direction) {
+  const coords = [];
+  for (let k = 0; k < SIZE; k++) {
+    switch (direction) {
+      case 'left':  coords.push([index, k]); break;
+      case 'right': coords.push([index, SIZE - 1 - k]); break;
+      case 'up':    coords.push([k, index]); break;
+      case 'down':  coords.push([SIZE - 1 - k, index]); break;
+    }
+  }
+  return coords;
+}
+
+
+function move(direction) {
+  let moved = false;
+  let gained = 0;
+
+  for (let i = 0; i < SIZE; i++) {
+    const coords = getLineCoords(i, direction);
+    const oldLine = coords.map(([row, col]) => grid[row][col]);
+    const result = slideLine(oldLine);
+
+    coords.forEach(([row, col], k) => {
+      grid[row][col] = result.line[k];
+    });
+
+    gained += result.gained;
+    if (result.line.some((value, k) => value !== oldLine[k])) moved = true;
+  }
+
+  return { moved, gained };
+}
+
 /* Запуск*/
 
 createBoardCells();

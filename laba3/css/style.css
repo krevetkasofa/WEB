@@ -263,3 +263,27 @@ body {
     background: var(--btn-bg-hover);
     transform: scale(0.95);
 }
+
+/* Анимации плиток */
+.tile { z-index: 1; }
+
+.tile-new .tile-inner { animation: tile-appear 180ms ease-out; }
+.tile-merged { z-index: 2; }
+.tile-merged .tile-inner { animation: tile-pop 180ms ease-out; }
+
+@keyframes tile-appear {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+@keyframes tile-pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
+  .tile-new .tile-inner,
+  .tile-merged .tile-inner { animation: none; }
+}

@@ -75,10 +75,10 @@ function startGame() {
     grid = createEmptyGrid();
     score = 0;
 
-    // В начале игры на поле 1-3 случайные плитки
     const startTiles = 1 + Math.floor(Math.random() * 3);
     for (let i = 0; i < startTiles; i++) addRandomTile();
 
+    updateScore();
     renderTiles();
 }
 
@@ -135,6 +135,21 @@ function move(direction) {
   }
 
   return { moved, gained };
+}
+
+
+function updateScore() {
+  scoreEl.textContent = score;
+}
+
+// Один ход игрока: сдвиг, начисление очков, отрисовка
+function handleMove(direction) {
+  const { moved, gained } = move(direction);
+  if (!moved) return;
+
+  score += gained;
+  updateScore();
+  renderTiles();
 }
 
 /* Запуск*/

@@ -465,3 +465,184 @@ h2 {
 .footer a:hover {
     text-decoration: underline;
 }
+
+
+
+/* Адаптивность для планшетов */
+@media (max-width: 768px) {
+    .container {
+        width: 92%;
+    }
+
+    .current-weather {
+        padding: 24px;
+    }
+
+    .temperature {
+        font-size: 60px;
+    }
+
+    .weather-icon {
+        font-size: 80px;
+    }
+
+    .weather-details {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .forecast-list {
+        gap: 12px;
+    }
+
+    .forecast-card {
+        padding: 16px;
+    }
+
+    .forecast-temperature {
+        font-size: 22px;
+    }
+}
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 480px) {
+    .header {
+        padding: 15px 0;
+    }
+
+    .header-content {
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+
+    .refresh-button,
+    .add-city-button {
+        font-size: 13px;
+        padding: 10px 12px;
+    }
+
+    main {
+        padding: 20px 0;
+    }
+
+    h2 {
+        font-size: 18px;
+    }
+
+    .current-weather {
+        padding: 18px;
+        margin-bottom: 24px;
+    }
+
+    .weather-main {
+        padding: 20px 0;
+        gap: 10px;
+    }
+
+    .temperature {
+        font-size: 44px;
+    }
+
+    .weather-icon {
+        font-size: 60px;
+    }
+
+    .weather-description {
+        font-size: 15px;
+    }
+
+    .weather-details {
+        gap: 15px;
+        padding-top: 20px;
+    }
+
+    .detail span {
+        font-size: 12px;
+    }
+
+    .detail strong {
+        font-size: 16px;
+    }
+
+    .forecast-list {
+        grid-template-columns: 1fr;
+    }
+
+    .forecast-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px 12px;
+        text-align: left;
+    }
+
+    .forecast-icon {
+        font-size: 36px;
+        margin: 0;
+        text-align: center;
+    }
+
+    .forecast-description {
+        margin-top: 0;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .section-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .city-card {
+        padding: 14px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .city-name {
+        font-size: 16px;
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    .city-temperature {
+        font-size: 18px;
+    }
+
+    .city-modal {
+        padding: 20px;
+        width: 94%;
+    }
+
+    .modal-header {
+        gap: 12px;
+    }
+
+    .footer {
+        font-size: 12px;
+    }
+}
+
+.weather-info,
+.detail,
+.forecast-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    button,
+    .forecast-card,
+    .city-card {
+        transition: none;
+    }
+
+    .spinner {
+        animation: none;
+    }
+}

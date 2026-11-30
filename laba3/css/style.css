@@ -1,0 +1,265 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+:root {
+    --board-size: min(92vw, 440px);
+    --gap: calc(var(--board-size) * 0.03);
+    --cell: calc((var(--board-size) - var(--gap) * 5) / 4);
+    --move-time: 120ms;
+
+    --bg: #faf8ef;
+    --board-bg: #bbada0;
+    --cell-bg: rgba(238, 228, 218, 0.35);
+    --text: #776e65;
+    --btn-bg: #8f7a66;
+    --btn-bg-hover: #a08b77;
+    --btn-text: #f9f6f2;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.app {
+    width: var(--board-size);
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Шапка */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.title {
+    margin: 0;
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.score-box {
+    min-width: 90px;
+    padding: 6px 20px;
+    text-align: center;
+    color: #fff;
+    background: var(--board-bg);
+    border-radius: 6px;
+}
+
+.score-label {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #eee4da;
+}
+
+.score-value {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* Кнопки и поля ввода */
+.toolbar {
+    display: flex;
+    gap: 8px;
+}
+
+.toolbar .btn {
+    flex: 1;
+}
+
+.btn {
+    padding: 10px 14px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--btn-text);
+    background: var(--btn-bg);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.btn:hover {
+    background: var(--btn-bg-hover);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn--icon {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 24px;
+    border-radius: 50%;
+}
+
+.input {
+    padding: 10px 12px;
+    font: inherit;
+    color: var(--text);
+    background: #fff;
+    border: 2px solid var(--board-bg);
+    border-radius: 6px;
+}
+
+/* Игровое поле */
+.board-wrapper {
+    position: relative;
+    width: var(--board-size);
+    height: var(--board-size);
+}
+
+.board {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: var(--gap);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: var(--gap);
+    background: var(--board-bg);
+    border-radius: 8px;
+    touch-action: none;
+    /* чтобы свайпы по полю не скроллили страницу */
+}
+
+.cell {
+    background: var(--cell-bg);
+    border-radius: 6px;
+}
+
+/* Плитка: позиция задаётся переменными --x и --y (0..3) */
+.tile {
+    position: absolute;
+    top: var(--gap);
+    left: var(--gap);
+    width: var(--cell);
+    height: var(--cell);
+    transform: translate(calc(var(--x) * (var(--cell) + var(--gap))),
+            calc(var(--y) * (var(--cell) + var(--gap))));
+    transition: transform var(--move-time) ease-in-out;
+}
+
+.tile-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--cell) * 0.45);
+    font-weight: 800;
+    border-radius: 6px;
+}
+
+/* Окно конца игры */
+.game-over {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    background: rgba(238, 228, 218, 0.85);
+    border-radius: 8px;
+}
+
+.game-over__message {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.game-over__form {
+    width: 100%;
+    max-width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Модальное окно рекордов */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.modal__content {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--bg);
+    border-radius: 10px;
+}
+
+.modal__title {
+    margin: 0;
+}
+
+.leaderboard {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.leaderboard th,
+.leaderboard td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid #d8cfc3;
+}
+
+/* Кнопки управления (по умолчанию скрыты, показываем на мобильных) */
+.controls {
+    display: none;
+}
+
+.control-btn {
+    font-size: 28px;
+    color: var(--btn-text);
+    background: var(--btn-bg);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.control-btn:active {
+    background: var(--btn-bg-hover);
+    transform: scale(0.95);
+}

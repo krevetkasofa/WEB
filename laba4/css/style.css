@@ -1,0 +1,467 @@
+
+/* Основные переменные */
+:root {
+    --background: #102238;
+    --card-background: rgba(255, 255, 255, 0.08);
+    --border-color: rgba(255, 255, 255, 0.12);
+    --text-color: #f1f5f9;
+    --secondary-text: #a8c1d9;
+    --accent-color: #90caf9;
+    --error-color: #fca5a5;
+    --border-radius: 20px;
+}
+
+/* Общие настройки */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(145deg, #102238, #244663);
+    background-attachment: fixed;
+    color: var(--text-color);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.5;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 4px;
+}
+
+.container {
+    width: 90%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+main {
+    flex: 1;
+    padding: 30px 0;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+/* Шапка приложения */
+.header {
+    background: rgba(10, 25, 45, 0.3);
+    border-bottom: 1px solid var(--border-color);
+    padding: 20px 0;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.refresh-button,
+.add-city-button {
+    padding: 10px 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--card-background);
+    color: var(--text-color);
+}
+
+.refresh-button:hover,
+.add-city-button:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* Карточка текущей погоды */
+.current-weather {
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 30px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    margin-bottom: 30px;
+}
+
+.current-weather h2 {
+    color: var(--secondary-text);
+}
+
+.weather-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 0;
+}
+
+.temperature {
+    font-size: 72px;
+    font-weight: 300;
+    line-height: 1.2;
+}
+
+.weather-description {
+    font-size: 19px;
+    color: var(--secondary-text);
+    margin-top: 10px;
+}
+
+.weather-icon {
+    font-size: 100px;
+    line-height: 1.2;
+}
+
+/* Дополнительные параметры погоды */
+.weather-details {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 25px;
+}
+
+.detail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.detail span {
+    font-size: 14px;
+    color: var(--secondary-text);
+}
+
+.detail strong {
+    font-size: 20px;
+    font-weight: 500;
+}
+
+/* Прогноз на три дня */
+.forecast {
+    margin-bottom: 30px;
+}
+
+.forecast h2 {
+    margin-bottom: 16px;
+}
+
+.forecast-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.forecast-card {
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 22px;
+    text-align: center;
+    transition: background 0.2s;
+}
+
+.forecast-card:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.forecast-card h3 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--secondary-text);
+}
+
+.forecast-icon {
+    font-size: 48px;
+    margin: 12px 0;
+}
+
+.forecast-temperature {
+    font-size: 26px;
+    font-weight: 500;
+}
+
+.forecast-description {
+    font-size: 14px;
+    color: var(--secondary-text);
+    margin-top: 6px;
+}
+
+/* Список городов */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 16px;
+}
+
+.add-city-button {
+    color: var(--accent-color);
+}
+
+.cities-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.city-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 18px 22px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--card-background);
+    transition: background 0.2s;
+    cursor: pointer;
+}
+
+.city-card:hover,
+.city-card.active {
+    background: rgba(144, 202, 249, 0.15);
+    border-color: var(--accent-color);
+}
+
+.city-name {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.city-temperature {
+    font-size: 22px;
+}
+
+.remove-city-button {
+    background: transparent;
+    border: none;
+    color: var(--secondary-text);
+    font-size: 24px;
+    padding: 4px 10px;
+    border-radius: 8px;
+}
+
+.remove-city-button:hover {
+    background: rgba(252, 165, 165, 0.15);
+    color: var(--error-color);
+}
+
+.empty-message {
+    text-align: center;
+    padding: 25px;
+    color: var(--secondary-text);
+    border: 1px dashed var(--border-color);
+    border-radius: 14px;
+}
+
+/* Модальное окно */
+.city-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: 90%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #203b55;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.city-modal::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.close-button {
+    border: none;
+    background: transparent;
+    color: var(--secondary-text);
+    font-size: 28px;
+    line-height: 1;
+}
+
+.close-button:hover {
+    color: white;
+}
+
+#city-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#city-form label {
+    color: var(--secondary-text);
+    font-size: 14px;
+}
+
+.search-container {
+    position: relative;
+}
+
+#city-input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.15);
+    color: var(--text-color);
+}
+
+#city-input::placeholder {
+    color: var(--secondary-text);
+}
+
+#city-input:focus {
+    border-color: var(--accent-color);
+}
+
+/* Выпадающий список городов */
+.city-suggestions {
+    list-style: none;
+    background: #294963;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    margin-top: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.city-suggestions li {
+    padding: 12px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.city-suggestions li:last-child {
+    border-bottom: none;
+}
+
+.city-suggestions li:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.submit-button {
+    border: none;
+    border-radius: 10px;
+    background: var(--accent-color);
+    color: #102238;
+    padding: 14px;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.submit-button:hover {
+    background: #bbdefb;
+}
+
+/* Ошибки */
+.input-error {
+    color: var(--error-color);
+    font-size: 14px;
+}
+
+.error-message {
+    padding: 18px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 12px;
+    color: var(--error-color);
+    margin-bottom: 20px;
+}
+
+/* Состояние загрузки */
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 35px;
+    color: var(--secondary-text);
+}
+
+.spinner {
+    width: 42px;
+    height: 42px;
+    border: 4px solid rgba(255, 255, 255, 0.15);
+    border-top-color: var(--accent-color);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Подвал */
+.footer {
+    text-align: center;
+    padding: 24px 15px;
+    color: var(--secondary-text);
+    font-size: 13px;
+    border-top: 1px solid var(--border-color);
+}
+
+.footer a {
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}

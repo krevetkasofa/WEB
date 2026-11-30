@@ -144,10 +144,14 @@ function updateScore() {
 
 function handleMove(direction) {
   const { moved, gained } = move(direction);
-  if (!moved) return;
+  if (!moved) return; 
 
   score += gained;
   updateScore();
+
+  const newTilesCount = 1 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < newTilesCount; i++) addRandomTile();
+
   renderTiles();
 }
 

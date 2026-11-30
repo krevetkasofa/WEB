@@ -7,11 +7,13 @@ const gameOverMessageEl = document.getElementById('game-over-message');
 const controlsEl = document.getElementById('controls');
 const restartBtn = document.getElementById('restart-btn');
 const gameOverRestartBtn = document.getElementById('game-over-restart-btn');
+const undoBtn = document.getElementById('undo-btn');
 
 
 let grid = createEmptyGrid();
 let score = 0;
 let isGameOver = false;
+let previousState = null;
 
 
 
@@ -157,9 +159,12 @@ function updateScore() {
 function handleMove(direction) {
   if (isGameOver) return;
 
-  const { moved, gained } = move(direction);
-  if (!moved) return; 
+  const snapshot = { grid: cloneGrid(grid), score };
 
+  const { moved, gained } = move(direction);
+  if (!moved) return;
+
+  previousState = snapshot;
   score += gained;
   updateScore();
 
@@ -169,6 +174,7 @@ function handleMove(direction) {
   renderTiles();
 
   if (!canMove()) endGame();
+  updateUndoButton();
 }
 
 
@@ -190,6 +196,7 @@ document.addEventListener('keydown', (event) => {
 
 function startGame() {
   isGameOver = false;
+  previousState = null;
   gameOverEl.classList.add('hidden');
   controlsEl.classList.remove('hidden');
 
@@ -201,11 +208,35 @@ function startGame() {
 
   updateScore();
   renderTiles();
+  updateUndoButton();
 }
 
 
 restartBtn.addEventListener('click', startGame);
 gameOverRestartBtn.addEventListener('click', startGame);
+
+
+function cloneGrid(source) {
+  return source.map((row) => [...row]);
+}
+
+function updateUndoButton() {
+  undoBtn.disabled = isGameOver || previousState === null;
+}
+
+function undo() {
+  if (isGameOver || previousState === null) return;
+
+  grid = cloneGrid(previousState.grid);
+  score = previousState.score;
+  previousState = null; 
+
+  updateScore();
+  renderTiles();
+  updateUndoButton();
+}
+
+undoBtn.addEventListener('click', undo);
 
 /* Запуск*/
 

@@ -2,6 +2,9 @@ const SIZE = 4;
 
 const boardEl = document.getElementById('board');
 const scoreEl = document.getElementById('score');
+const gameOverEl = document.getElementById('game-over');
+const gameOverMessageEl = document.getElementById('game-over-message');
+const controlsEl = document.getElementById('controls');
 
 let grid = createEmptyGrid();
 let score = 0;
@@ -71,19 +74,6 @@ function renderTiles() {
 }
 
 
-
-function startGame() {
-    grid = createEmptyGrid();
-    score = 0;
-
-    const startTiles = 1 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < startTiles; i++) addRandomTile();
-
-    updateScore();
-    renderTiles();
-}
-
-
 function slideLine(line) {
   const tiles = line.filter((value) => value !== 0);
   let gained = 0;
@@ -103,7 +93,6 @@ function slideLine(line) {
   return { line: tiles, gained };
 }
 
-
 function getLineCoords(index, direction) {
   const coords = [];
   for (let k = 0; k < SIZE; k++) {
@@ -116,7 +105,6 @@ function getLineCoords(index, direction) {
   }
   return coords;
 }
-
 
 function move(direction) {
   let moved = false;
@@ -138,6 +126,26 @@ function move(direction) {
   return { moved, gained };
 }
 
+function canMove() {
+  if (getEmptyCells().length > 0) return true;
+
+  for (let row = 0; row < SIZE; row++) {
+    for (let col = 0; col < SIZE; col++) {
+      const value = grid[row][col];
+      if (col < SIZE - 1 && value === grid[row][col + 1]) return true;
+      if (row < SIZE - 1 && value === grid[row + 1][col]) return true;
+    }
+  }
+  return false;
+}
+
+function endGame() {
+  isGameOver = true;
+  gameOverMessageEl.textContent = `Игра окончена! Ваш счёт: ${score}`;
+  gameOverEl.classList.remove('hidden');
+  controlsEl.classList.add('hidden'); 
+}
+
 
 function updateScore() {
   scoreEl.textContent = score;
@@ -147,7 +155,7 @@ function handleMove(direction) {
   if (isGameOver) return;
 
   const { moved, gained } = move(direction);
-  if (!moved) return;
+  if (!moved) return; 
 
   score += gained;
   updateScore();
@@ -159,6 +167,7 @@ function handleMove(direction) {
 
   if (!canMove()) endGame();
 }
+
 
 const KEY_DIRECTIONS = {
   ArrowLeft: 'left',
@@ -176,22 +185,19 @@ document.addEventListener('keydown', (event) => {
 });
 
 
+function startGame() {
+  isGameOver = false;
+  gameOverEl.classList.add('hidden');
+  controlsEl.classList.remove('hidden');
 
-function canMove() {
-  if (getEmptyCells().length > 0) return true;
+  grid = createEmptyGrid();
+  score = 0;
 
-  for (let row = 0; row < SIZE; row++) {
-    for (let col = 0; col < SIZE; col++) {
-      const value = grid[row][col];
-      if (col < SIZE - 1 && value === grid[row][col + 1]) return true;
-      if (row < SIZE - 1 && value === grid[row + 1][col]) return true;
-    }
-  }
-  return false;
-}
+  const startTiles = 1 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < startTiles; i++) addRandomTile();
 
-function endGame() {
-  isGameOver = true;
+  updateScore();
+  renderTiles();
 }
 
 /* Запуск*/

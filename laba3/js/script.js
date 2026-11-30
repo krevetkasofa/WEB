@@ -412,6 +412,12 @@ playerNameInput.addEventListener('keydown', (event) => {
 });
 
 
+document.querySelectorAll('.control-btn').forEach((button) => {
+  button.addEventListener('click', () => {
+    handleMove(button.dataset.direction);
+  });
+});
+
 /* Запуск*/
 
 createBoardCells();

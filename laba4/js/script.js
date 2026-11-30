@@ -15,6 +15,14 @@ const windSpeed = document.getElementById("wind-speed");
 const humidity = document.getElementById("humidity");
 const pressure = document.getElementById("pressure");
 const forecastList = document.getElementById("forecast-list");
+const cityModal = document.getElementById("city-modal");
+const modalTitle = document.getElementById("modal-title");
+const closeModalButton = document.getElementById("close-modal");
+const addCityButton = document.getElementById("add-city-button");
+const cityForm = document.getElementById("city-form");
+const cityInput = document.getElementById("city-input");
+const citySuggestions = document.getElementById("city-suggestions");
+const inputError = document.getElementById("input-error");
 
 
 function getWeatherInfo(code) {
@@ -173,14 +181,86 @@ async function loadWeather(location) {
 
 let mainLocation = null;
 
+
+let isMainLocationSelection = false;
+
+
+const availableCities = [
+    { name: "Москва", latitude: 55.7558, longitude: 37.6176 },
+    { name: "Санкт-Петербург", latitude: 59.9343, longitude: 30.3351 },
+    { name: "Казань", latitude: 55.7961, longitude: 49.1064 },
+    { name: "Сочи", latitude: 43.5855, longitude: 39.7231 },
+    { name: "Екатеринбург", latitude: 56.8389, longitude: 60.6057 }
+];
+
+function openCityModal(isMain = false) {
+    isMainLocationSelection = isMain;
+
+    modalTitle.textContent = isMain
+        ? "Выберите своё местоположение"
+        : "Добавить город";
+
+    cityInput.value = "";
+    inputError.textContent = "";
+    inputError.hidden = true;
+    citySuggestions.innerHTML = "";
+    citySuggestions.hidden = true;
+
+    closeModalButton.hidden = isMain;
+
+    if (!cityModal.open) {
+        cityModal.showModal();
+    }
+
+    cityInput.focus();
+}
+
+function closeCityModal() {
+    cityModal.close();
+}
+
+function showInputError(message) {
+    inputError.textContent = message;
+    inputError.hidden = false;
+}
+
+function handleCitySubmit(event) {
+    event.preventDefault();
+
+    const cityName = cityInput.value.trim().toLowerCase();
+
+    const selectedCity = availableCities.find(
+        city => city.name.toLowerCase() === cityName
+    );
+
+    if (!selectedCity) {
+        showInputError("Город не найден. Проверьте название.");
+        return;
+    }
+
+    if (isMainLocationSelection) {
+        mainLocation = selectedCity;
+        closeCityModal();
+        loadWeather(mainLocation);
+    } else {
+        showInputError(
+            "Добавление дополнительных городов пока недоступно."
+        );
+    }
+}
+
+
+
+
 function getUserLocation() {
     if (!navigator.geolocation) {
         console.error("Браузер не поддерживает геолокацию");
+
+        openCityModal(true);
         return;
     }
 
     navigator.geolocation.getCurrentPosition(
-        // Успешное получение координат
         (position) => {
             mainLocation = {
                 name: "Текущее местоположение",
@@ -193,9 +273,10 @@ function getUserLocation() {
             loadWeather(mainLocation);
         },
 
-       
         (error) => {
             console.error("Ошибка геолокации:", error.message);
+
+            openCityModal(true);
         },
 
         {
@@ -206,7 +287,31 @@ function getUserLocation() {
     );
 }
 
+
+
+function setupEventListeners() {
+    addCityButton.addEventListener("click", () => {
+        openCityModal(mainLocation === null);
+    });
+
+    closeModalButton.addEventListener("click", closeCityModal);
+
+    cityForm.addEventListener("submit", handleCitySubmit);
+
+    cityInput.addEventListener("input", () => {
+        inputError.hidden = true;
+    });
+
+   
+    cityModal.addEventListener("cancel", (event) => {
+        if (isMainLocationSelection) {
+            event.preventDefault();
+        }
+    });
+}
+
 function initApp() {
+    setupEventListeners();
     getUserLocation();
 }
 

@@ -2,11 +2,6 @@
 const WEATHER_API = "https://api.open-meteo.com/v1/forecast";
 
 
-const testLocation = {
-    name: "Москва",
-    latitude: 55.7558,
-    longitude: 37.6176
-};
 
 const forecastDays = ["Сегодня", "Завтра", "Послезавтра"];
 
@@ -175,4 +170,44 @@ async function loadWeather(location) {
     }
 }
 
-loadWeather(testLocation);
+
+let mainLocation = null;
+
+function getUserLocation() {
+    if (!navigator.geolocation) {
+        console.error("Браузер не поддерживает геолокацию");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        // Успешное получение координат
+        (position) => {
+            mainLocation = {
+                name: "Текущее местоположение",
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude
+            };
+
+            console.log("Геолокация получена");
+
+            loadWeather(mainLocation);
+        },
+
+       
+        (error) => {
+            console.error("Ошибка геолокации:", error.message);
+        },
+
+        {
+            enableHighAccuracy: false,
+            timeout: 10000,
+            maximumAge: 0
+        }
+    );
+}
+
+function initApp() {
+    getUserLocation();
+}
+
+initApp();

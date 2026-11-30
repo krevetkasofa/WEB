@@ -309,3 +309,25 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .score-popup { display: none; }
 }
+
+.btn,
+.control-btn {
+  transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  }
+
+  .btn--icon:hover:not(:disabled) {
+    transform: rotate(180deg);
+    box-shadow: none;
+  }
+}

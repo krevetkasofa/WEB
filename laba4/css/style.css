@@ -733,3 +733,61 @@ h2 {
         padding: 2px 6px;
     }
 }
+
+
+
+.location-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.location-header h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.back-location-button {
+    padding: 8px 14px;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--accent-color);
+    font-size: 13px;
+}
+
+.back-location-button:hover {
+    background: rgba(144, 202, 249, 0.15);
+}
+
+.city-name {
+    background: transparent;
+    border: none;
+    color: var(--text-color);
+    text-align: left;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.city-card.active {
+    border-color: var(--accent-color);
+    background: rgba(144, 202, 249, 0.15);
+}
+
+.city-card.active .city-name {
+    color: var(--accent-color);
+}
+
+@media (max-width: 480px) {
+    .location-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .back-location-button {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+}

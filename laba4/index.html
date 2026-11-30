@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/style.css">
     <script src="js/script.js" defer></script>
 </head>
+
 <body>
 
     <header class="header">
@@ -34,42 +35,49 @@
 
         <!-- Текущая погода -->
         <section class="current-weather" id="current-weather">
-            <h2 id="location-name">Текущее местоположение</h2>
+            <<div class="location-header">
+                <h2 id="location-name">Текущее местоположение</h2>
 
-            <div class="weather-main">
-                <div class="weather-info">
-                    <p class="temperature" id="temperature">— °C</p>
-                    <p class="weather-description" id="weather-description">
-                        Нет данных
-                    </p>
-                </div>
-
-                <div class="weather-icon" id="weather-icon" aria-hidden="true">
-                    🌤
-                </div>
+                <button type="button" class="back-location-button" id="back-location-button" hidden>
+                </button>
             </div>
 
-            <div class="weather-details">
-                <div class="detail">
-                    <span>Ощущается как</span>
-                    <strong id="feels-like">— °C</strong>
+
+
+                <div class="weather-main">
+                    <div class="weather-info">
+                        <p class="temperature" id="temperature">— °C</p>
+                        <p class="weather-description" id="weather-description">
+                            Нет данных
+                        </p>
+                    </div>
+
+                    <div class="weather-icon" id="weather-icon" aria-hidden="true">
+                        🌤
+                    </div>
                 </div>
 
-                <div class="detail">
-                    <span>Ветер</span>
-                    <strong id="wind-speed">— м/с</strong>
-                </div>
+                <div class="weather-details">
+                    <div class="detail">
+                        <span>Ощущается как</span>
+                        <strong id="feels-like">— °C</strong>
+                    </div>
 
-                <div class="detail">
-                    <span>Влажность</span>
-                    <strong id="humidity">— %</strong>
-                </div>
+                    <div class="detail">
+                        <span>Ветер</span>
+                        <strong id="wind-speed">— м/с</strong>
+                    </div>
 
-                <div class="detail">
-                    <span>Давление</span>
-                    <strong id="pressure">— гПа</strong>
+                    <div class="detail">
+                        <span>Влажность</span>
+                        <strong id="humidity">— %</strong>
+                    </div>
+
+                    <div class="detail">
+                        <span>Давление</span>
+                        <strong id="pressure">— гПа</strong>
+                    </div>
                 </div>
-            </div>
         </section>
 
         <!-- Прогноз на три дня -->
@@ -126,8 +134,7 @@
         <div class="modal-header">
             <h2 id="modal-title">Добавить город</h2>
 
-            <button type="button" class="close-button" id="close-modal"
-                    aria-label="Закрыть окно">
+            <button type="button" class="close-button" id="close-modal" aria-label="Закрыть окно">
                 ×
             </button>
         </div>
@@ -136,13 +143,7 @@
             <label for="city-input">Название города</label>
 
             <div class="search-container">
-                <input
-                    type="text"
-                    id="city-input"
-                    placeholder="Например, Москва"
-                    autocomplete="off"
-                    required
-                >
+                <input type="text" id="city-input" placeholder="Например, Москва" autocomplete="off" required>
 
                 <ul class="city-suggestions" id="city-suggestions" hidden>
                 </ul>
@@ -167,4 +168,5 @@
     </footer>
 
 </body>
+
 </html>

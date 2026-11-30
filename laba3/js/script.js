@@ -142,7 +142,6 @@ function updateScore() {
   scoreEl.textContent = score;
 }
 
-// Один ход игрока: сдвиг, начисление очков, отрисовка
 function handleMove(direction) {
   const { moved, gained } = move(direction);
   if (!moved) return;
@@ -151,6 +150,23 @@ function handleMove(direction) {
   updateScore();
   renderTiles();
 }
+
+
+const KEY_DIRECTIONS = {
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+};
+
+document.addEventListener('keydown', (event) => {
+  const direction = KEY_DIRECTIONS[event.key];
+  if (!direction) return;
+
+  event.preventDefault(); 
+  handleMove(direction);
+});
+
 
 /* Запуск*/
 

@@ -418,6 +418,31 @@ document.querySelectorAll('.control-btn').forEach((button) => {
   });
 });
 
+
+const SWIPE_THRESHOLD = 30; 
+let touchStartX = 0;
+let touchStartY = 0;
+
+boardEl.addEventListener('touchstart', (event) => {
+  const touch = event.changedTouches[0];
+  touchStartX = touch.clientX;
+  touchStartY = touch.clientY;
+}, { passive: true });
+
+boardEl.addEventListener('touchend', (event) => {
+  const touch = event.changedTouches[0];
+  const dx = touch.clientX - touchStartX;
+  const dy = touch.clientY - touchStartY;
+
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD) return;
+
+  if (Math.abs(dx) > Math.abs(dy)) {
+    handleMove(dx > 0 ? 'right' : 'left');
+  } else {
+    handleMove(dy > 0 ? 'down' : 'up');
+  }
+}, { passive: true });
+
 /* Запуск*/
 
 createBoardCells();

@@ -16,6 +16,7 @@ const leaderboardBody = document.getElementById('leaderboard-body');
 const saveFormEl = document.getElementById('save-form');
 const playerNameInput = document.getElementById('player-name');
 const saveBtn = document.getElementById('save-btn');
+const scoreBoxEl = document.querySelector('.score-box');
 
 let grid = createEmptyGrid();
 let tileEls = createTileMatrix();
@@ -137,10 +138,10 @@ function getLineCoords(index, direction) {
   const coords = [];
   for (let k = 0; k < SIZE; k++) {
     switch (direction) {
-      case 'left':  coords.push([index, k]); break;
+      case 'left': coords.push([index, k]); break;
       case 'right': coords.push([index, SIZE - 1 - k]); break;
-      case 'up':    coords.push([k, index]); break;
-      case 'down':  coords.push([SIZE - 1 - k, index]); break;
+      case 'up': coords.push([k, index]); break;
+      case 'down': coords.push([SIZE - 1 - k, index]); break;
     }
   }
   return coords;
@@ -261,6 +262,17 @@ function updateUndoButton() {
   undoBtn.disabled = isGameOver || previousState === null;
 }
 
+function showScorePopup(gained) {
+  if (gained <= 0) return;
+
+  const popup = document.createElement('div');
+  popup.className = 'score-popup';
+  popup.textContent = `+${gained}`;
+  scoreBoxEl.appendChild(popup);
+
+  setTimeout(() => popup.remove(), 700);
+}
+
 function handleMove(direction) {
   if (isGameOver || isLeaderboardOpen) return;
 
@@ -274,6 +286,7 @@ function handleMove(direction) {
   previousState = snapshot;
   score += gained;
   updateScore();
+  showScorePopup(gained);
 
   const newPositions = [];
   const newTilesCount = 1 + Math.floor(Math.random() * 2);

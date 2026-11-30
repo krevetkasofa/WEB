@@ -287,3 +287,25 @@ body {
   .tile-new .tile-inner,
   .tile-merged .tile-inner { animation: none; }
 }
+
+.score-box { position: relative; }
+
+.score-popup {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  pointer-events: none;
+  animation: score-float 700ms ease-out forwards;
+}
+
+@keyframes score-float {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-36px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-popup { display: none; }
+}

@@ -26,6 +26,12 @@ const inputError = document.getElementById("input-error");
 const citiesList = document.getElementById("cities-list");
 const emptyMessage = document.getElementById("empty-message");
 const backLocationButton = document.getElementById("back-location-button");
+const loading = document.getElementById("loading");
+const errorMessage = document.getElementById("error-message");
+const errorText = document.getElementById("error-text");
+const currentWeather = document.getElementById("current-weather");
+const forecastSection = document.querySelector(".forecast");
+const errorBackButton = document.getElementById("error-back-button");
 
 function getWeatherInfo(code) {
     if (code === 0) {
@@ -164,6 +170,42 @@ function renderForecast(data) {
     });
 }
 
+
+
+
+function showLoading() {
+    loading.hidden = false;
+    errorMessage.hidden = true;
+
+    currentWeather.hidden = true;
+    forecastSection.hidden = true;
+}
+
+
+function showSuccess() {
+    loading.hidden = true;
+    errorMessage.hidden = true;
+
+    currentWeather.hidden = false;
+    forecastSection.hidden = false;
+}
+
+
+function showError(message) {
+    loading.hidden = true;
+
+    errorText.textContent = message;
+    errorMessage.hidden = false;
+
+    currentWeather.hidden = true;
+    forecastSection.hidden = true;
+
+    errorBackButton.hidden =
+        !mainLocation || activeLocation === mainLocation;
+}
+
+
+
 async function loadWeather(location) {
     activeLocation = location;
 
@@ -172,6 +214,7 @@ async function loadWeather(location) {
     backLocationButton.hidden = activeLocation === mainLocation;
 
     renderCities();
+    showLoading();
 
     try {
         const data = await fetchWeather(
@@ -186,10 +229,12 @@ async function loadWeather(location) {
 
         location.weather = data;
         location.error = false;
-        renderCities();
 
         renderCurrentWeather(data, location.name);
         renderForecast(data);
+
+        renderCities();
+        showSuccess();
 
         console.log("Полученные данные:", data);
 
@@ -198,9 +243,19 @@ async function loadWeather(location) {
             return;
         }
 
+        location.error = true;
+        location.weather = null;
+
+        showError(
+            `Не удалось загрузить погоду для локации «${location.name}». Проверьте подключение к интернету и попробуйте снова.`
+        );
+
+        renderCities();
+
         console.error("Не удалось загрузить погоду:", error);
     }
 }
+
 
 let mainLocation = null;
 let additionalCities = [];
@@ -545,9 +600,8 @@ function getUserLocation() {
 
 
 
-function setupEventListeners() {
-    backLocationButton.addEventListener("click", returnToMainLocation);
 
+function setupEventListeners() {
     addCityButton.addEventListener("click", () => {
         openCityModal(mainLocation === null);
     });
@@ -565,7 +619,18 @@ function setupEventListeners() {
             event.preventDefault();
         }
     });
+
+    backLocationButton.addEventListener(
+        "click",
+        returnToMainLocation
+    );
+
+    errorBackButton.addEventListener(
+        "click",
+        returnToMainLocation
+    );
 }
+
 
 function initApp() {
     setupEventListeners();

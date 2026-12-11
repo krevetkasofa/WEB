@@ -791,3 +791,7 @@ h2 {
         padding: 8px 10px;
     }
 }
+
+.error-message .back-location-button {
+    margin-top: 12px;
+}

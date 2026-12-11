@@ -4,7 +4,7 @@
 
 * Попкова София Александровна
 * Web 3.2
-* Ccылка на демонстрацию работы: [демонстрация](https://github.com/krevetkasofa/WEB/blob/main/laba3/video/2026-12-01%2000-01-02.mp4)
+* Ccылка на демонстрацию работы: [демонстрация](https://github.com/krevetkasofa/WEB/blob/main/laba4/video/2026-12-12%2001-03-15.mp4)
 * Деплой: https://krevetkasofa.github.io/WEB/laba4/
 
 ## Задача

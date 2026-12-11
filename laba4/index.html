@@ -30,63 +30,59 @@
 
         <!-- Сообщение об ошибке -->
         <div class="error-message" id="error-message" role="alert" hidden>
-           <p id="error-text"></p>
+            <p id="error-text"></p>
 
-           <button
-              type="button"
-              class="back-location-button"
-              id="error-back-button"
-              hidden
-            >
-       
+            <button type="button" class="back-location-button" id="error-back-button" hidden>
+
             </button>
         </div>
 
         <!-- Текущая погода -->
+
         <section class="current-weather" id="current-weather">
             <div class="location-header">
                 <h2 id="location-name">Текущее местоположение</h2>
 
                 <button type="button" class="back-location-button" id="back-location-button" hidden>
+                    ↩ Вернуться к основному городу
                 </button>
             </div>
 
 
-
-                <div class="weather-main">
-                    <div class="weather-info">
-                        <p class="temperature" id="temperature">— °C</p>
-                        <p class="weather-description" id="weather-description">
-                            Нет данных
-                        </p>
-                    </div>
-
-                    <div class="weather-icon" id="weather-icon" aria-hidden="true">
-                        🌤
-                    </div>
+            <div class="weather-main">
+                <div class="weather-info">
+                    <p class="temperature" id="temperature">— °C</p>
+                    <p class="weather-description" id="weather-description">
+                        Нет данных
+                    </p>
                 </div>
 
-                <div class="weather-details">
-                    <div class="detail">
-                        <span>Ощущается как</span>
-                        <strong id="feels-like">— °C</strong>
-                    </div>
-
-                    <div class="detail">
-                        <span>Ветер</span>
-                        <strong id="wind-speed">— м/с</strong>
-                    </div>
-
-                    <div class="detail">
-                        <span>Влажность</span>
-                        <strong id="humidity">— %</strong>
-                    </div>
-
-                    <div class="detail">
-                        <span>Давление</span>
-                        <strong id="pressure">— гПа</strong>
-                    </div>
+                <div class="weather-icon" id="weather-icon" aria-hidden="true">
+                    🌤
                 </div>
+            </div>
+
+            <div class="weather-details">
+                <div class="detail">
+                    <span>Ощущается как</span>
+                    <strong id="feels-like">— °C</strong>
+                </div>
+
+                <div class="detail">
+                    <span>Ветер</span>
+                    <strong id="wind-speed">— м/с</strong>
+                </div>
+
+                <div class="detail">
+                    <span>Влажность</span>
+                    <strong id="humidity">— %</strong>
+                </div>
+
+                <div class="detail">
+                    <span>Давление</span>
+                    <strong id="pressure">— гПа</strong>
+                </div>
+            </div>
         </section>
 
         <!-- Прогноз на три дня -->

@@ -264,6 +264,74 @@ let activeLocation = null;
 let weatherRequestId = 0;
 
 
+// Ключ для хранения городов в localStorage
+const STORAGE_KEY = "weather-app-locations";
+
+// Сохранение основной локации и дополнительных городов
+function saveLocations() {
+    const savedData = {
+        mainLocation: mainLocation
+            ? {
+                id: mainLocation.id,
+                name: mainLocation.name,
+                latitude: mainLocation.latitude,
+                longitude: mainLocation.longitude,
+                country: mainLocation.country || "",
+                region: mainLocation.region || ""
+            }
+            : null,
+
+        additionalCities: additionalCities.map(city => ({
+            id: city.id,
+            name: city.name,
+            latitude: city.latitude,
+            longitude: city.longitude,
+            country: city.country || "",
+            region: city.region || ""
+        }))
+    };
+
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(savedData)
+        );
+    } catch (error) {
+        console.error("Не удалось сохранить города:", error);
+    }
+}
+
+
+function restoreLocations() {
+    try {
+        const savedData = localStorage.getItem(STORAGE_KEY);
+
+        if (!savedData) {
+            return false;
+        }
+
+        const parsedData = JSON.parse(savedData);
+
+        if (
+            !parsedData.mainLocation ||
+            !Number.isFinite(parsedData.mainLocation.latitude) ||
+            !Number.isFinite(parsedData.mainLocation.longitude) ||
+            !Array.isArray(parsedData.additionalCities)
+        ) {
+            return false;
+        }
+
+        mainLocation = parsedData.mainLocation;
+        additionalCities = parsedData.additionalCities;
+
+        return true;
+    } catch (error) {
+        console.error("Не удалось загрузить сохранённые города:", error);
+        return false;
+    }
+}
+
+
 let isMainLocationSelection = false;
 
 
@@ -510,14 +578,23 @@ async function loadCityWeather(city) {
 
 function addCity(city) {
     const newCity = { ...city, weather: null, error: false };
+
     additionalCities.push(newCity);
+
+    saveLocations();
     renderCities();
     loadCityWeather(newCity);
 }
 
 function removeCity(cityId) {
     const isActiveCity = activeLocation?.id === cityId;
-    additionalCities = additionalCities.filter(city => city.id !== cityId);
+
+    additionalCities = additionalCities.filter(
+        city => city.id !== cityId
+    );
+
+    saveLocations();
+
     if (isActiveCity) {
         returnToMainLocation();
     } else {
@@ -538,6 +615,7 @@ function handleCitySubmit(event) {
 
     if (isMainLocationSelection) {
         mainLocation = selectedCity;
+        saveLocations();
         closeCityModal();
         loadWeather(mainLocation);
         return;
@@ -579,6 +657,8 @@ function getUserLocation() {
                 latitude: position.coords.latitude,
                 longitude: position.coords.longitude
             };
+
+            saveLocations();
 
             console.log("Геолокация получена");
 
@@ -641,7 +721,20 @@ function setupEventListeners() {
 
 function initApp() {
     setupEventListeners();
-    getUserLocation();
+
+    const hasSavedLocations = restoreLocations();
+
+    if (hasSavedLocations) {
+        loadWeather(mainLocation);
+
+        additionalCities.forEach(city => {
+            loadCityWeather(city);
+        });
+
+        renderCities();
+    } else {
+        getUserLocation();
+    }
 }
 
 initApp();

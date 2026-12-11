@@ -32,6 +32,7 @@ const errorText = document.getElementById("error-text");
 const currentWeather = document.getElementById("current-weather");
 const forecastSection = document.querySelector(".forecast");
 const errorBackButton = document.getElementById("error-back-button");
+const refreshButton = document.getElementById("refresh-button");
 
 function getWeatherInfo(code) {
     if (code === 0) {
@@ -629,6 +630,12 @@ function setupEventListeners() {
         "click",
         returnToMainLocation
     );
+
+    refreshButton.addEventListener("click", () => {
+        if (activeLocation) {
+            loadWeather(activeLocation);
+        }
+    });
 }
 
 
